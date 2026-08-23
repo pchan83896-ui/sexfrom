@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบสอบถามสไตล์ความสัมพันธ์และความตื่นเต้น (20 ข้อ)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Prompt', sans-serif; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 min-h-screen py-10 px-4">
+    <div id="app" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-purple-100">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 text-center">
+            <h1 class="text-2xl md:text-3xl font-bold mb-2">แบบสอบถามสไตล์ความสัมพันธ์ & ความตื่นเต้น</h1>
+            <p class="text-purple-200 text-sm md:text-base">ฉบับจัดเต็ม 20 ข้อ บันทึกผลอัตโนมัติ</p>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="p-8 text-center">
+            <div class="mb-6 text-purple-600">
+                <svg class="w-20 h-20 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                </svg>
+            </div>
+            <h2 class="text-xl font-semibold text-gray-800 mb-3">พร้อมสำรวจสไตล์ของคุณหรือยัง?</h2>
+            <p class="text-gray-600 mb-6 text-sm leading-relaxed">
+                กรุณากรอกชื่อของคุณก่อนเริ่มทำแบบสอบถาม เพื่อบันทึกผลลัพธ์เข้าสู่ระบบ
+            </p>
+
+            <!-- Name Input Field -->
+            <div class="mb-6 max-w-sm mx-auto text-left">
+                <label for="user-name" class="block text-sm font-medium text-gray-700 mb-2">ชื่อของคุณ:</label>
+                <input type="text" id="user-name" placeholder="ระบุชื่อหรือชื่อเล่นของคุณที่นี่" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition text-gray-800">
+                <p id="name-error" class="text-xs text-red-500 mt-1 hidden">กรุณากรอกชื่อก่อนเริ่มทำแบบสอบถามครับ</p>
+            </div>
+
+            <button onclick="startQuiz()" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-8 rounded-full shadow-lg transition duration-200 transform hover:scale-105">
+                เริ่มทำแบบสอบถาม (20 ข้อ)
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden p-6 md:p-8">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
+                <span id="question-counter" class="text-sm font-semibold text-purple-600 bg-purple-50 px-3 py-1 rounded-full">ข้อที่ 1 / 20</span>
+                <div class="w-1/2 bg-gray-200 rounded-full h-2">
+                    <div id="progress-bar" class="bg-purple-600 h-2 rounded-full transition-all duration-300" style="width: 5%"></div>
+                </div>
+            </div>
+
+            <h3 id="question-text" class="text-lg md:text-xl font-medium text-gray-800 mb-6 min-h-[60px]"></h3>
+
+            <div id="options-container" class="space-y-3 mb-6">
+                <!-- Options will be injected here -->
+            </div>
+
+            <div class="flex justify-between pt-4 border-t border-gray-100">
+                <button id="prev-btn" onclick="prevQuestion()" class="hidden text-gray-500 hover:text-gray-700 font-medium px-4 py-2 rounded-lg border border-gray-200 transition">
+                    ย้อนกลับ
+                </button>
+                <div class="ml-auto">
+                    <button id="next-btn" onclick="nextQuestion()" disabled class="bg-purple-300 text-white font-semibold py-2 px-6 rounded-lg cursor-not-allowed transition">
+                        ถัดไป
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden p-8 text-center">
+            <!-- ส่วนแสดงผลลัพธ์ -->
+            <div id="capture-area" class="bg-white p-6 rounded-2xl border border-purple-100 shadow-sm text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-purple-100 text-purple-600 rounded-full mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-1">ผลลัพธ์แบบสอบถามสไตล์ความสัมพันธ์</h2>
+                <p id="display-username" class="text-gray-500 text-sm mb-3 font-medium"></p>
+                <div id="result-badge" class="text-base md:text-lg font-semibold text-purple-700 mb-4 bg-purple-50 inline-block px-4 py-2 rounded-full border border-purple-100"></div>
+                <p id="result-description" class="text-gray-600 text-sm md:text-base leading-relaxed mb-4 text-left bg-purple-50/50 p-5 rounded-xl border border-purple-100/60"></p>
+            </div>
+            
+            <div id="sync-status" class="text-xs text-gray-500 mb-4">กำลังบันทึกผลลัพธ์เข้าระบบ...</div>
+
+            <!-- Saved Answer Summary Box -->
+            <div id="summary-box" class="mb-8 text-left bg-purple-50 p-4 rounded-xl border border-purple-100 hidden">
+                <h4 class="font-semibold text-purple-900 mb-2 text-sm">📋 รายละเอียดคำตอบของคุณ:</h4>
+                <div id="summary-content" class="text-xs text-gray-700 space-y-1 max-h-40 overflow-y-auto pr-2"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+                <button onclick="downloadResultImage()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    📥 บันทึกผลลัพธ์เป็นภาพ (PNG)
+                </button>
+                <button onclick="restartQuiz()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-3 px-6 rounded-xl transition">
+                    ทำใหม่อีกครั้ง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwsYg9Zr35MoDWkKRKJyEZiEId8utej_2L2CthTC5pI07H5HGWrgXc7gsX1QGLu8L1WHA/exec';
+
+        const questions = [
+            {
+                q: "คุณเปิดรับประสบการณ์แปลกใหม่หรือความท้าทายที่เข้มข้นในมิติที่ลึกซึ้งแค่ไหน?",
+                options: [
+                    { text: "ชอบความท้าทายระดับสูงและเปิดกว้างรับสิ่งใหม่ ๆ เสมอ", points: 3 },
+                    { text: "ชอบเป็นบางโอกาสขึ้นอยู่กับอารมณ์และบรรยากาศ", points: 2 },
+                    { text: "ชอบความเรียบง่าย ปลอดภัย และอยู่ในขอบเขตที่คุ้นเคย", points: 1 }
+                ]
+            },
+            {
+                q: "ความคิดเกี่ยวกับการทำกิจกรรมร่วมกับคนหลายคนในคราวเดียวกัน (Group dynamics / Sex หมู่) มีความน่าสนใจแค่ไหนสำหรับคุณ?",
+                options: [
+                    { text: "น่าสนใจมาก มองว่าเป็นความท้าทายและสีสันที่เร้าใจสุดๆ", points: 3 },
+                    { text: "เป็นเรื่องเฉพาะกลุ่มที่ต้องพิจารณาความเหมาะสมเป็นกรณีไป", points: 2 },
+                    { text: "ไม่สนใจ ชอบความเป็นส่วนตัวเฉพาะสองคนเท่านั้น", points: 1 }
+                ]
+            },
+            {
+                q: "คุณมีความรู้สึกอย่างไรกับการใช้อุปกรณ์เสริม กิมมิค หรือตัวช่วยพิเศษเพื่อเพิ่มสีสัน?",
+                options: [
+                    { text: "ชอบและรู้สึกอินไปกับมันได้ง่ายมาก", points: 3 },
+                    { text: "สนใจและอยากลองดูเป็นบางครั้งคราว", points: 2 },
+                    { text: "ชอบแบบธรรมชาติโดยไม่มีอุปกรณ์เสริมดีกว่า", points: 1 }
+                ]
+            },
+            {
+                q: "แนวคิดเรื่องการจำกัดอิสระชั่วคราว (เช่น การถูกมัดมือมัดเท้า) หรือการทำตามข้อตกลงเฉพาะตัว ดึงดูดใจคุณแค่ไหน?",
+                options: [
+                    { text: "ชอบความรู้สึกตื่นเต้นเวลาถูกควบคุมหรือชี้นำ", points: 3 },
+                    { text: "สนุกได้ถ้าตกลงขอบเขตกันไว้ล่วงหน้า", points: 2 },
+                    { text: "ชอบเป็นฝ่ายควบคุมหรือตัดสินใจด้วยตัวเองมากกว่า", points: 1 }
+                ]
+            },
+            {
+                q: "ระดับความเข้มข้นทางร่างกายและอารมณ์ขั้นสุด (เช่น ความรู้สึกเหนื่อยล้าหรืออิ่มเอมอย่างเต็มที่) ส่งผลต่อคุณอย่างไร?",
+                options: [
+                    { text: "ชอบความสะใจแบบจัดเต็มจนถึงขีดสุด", points: 3 },
+                    { text: "ชอบแบบพอดีๆ ไม่หนักหรือเบาจนเกินไป", points: 2 },
+                    { text: "ชอบแบบนุ่มนวล รักษาระดับความสบายเป็นหลัก", points: 1 }
+                ]
+            },
+            {
+                q: "ความตื่นเต้นในสถานที่เปิดโล่งหรือความเสี่ยงที่จะเกือบถูกจับได้ ให้ความรู้สึกกับคุณอย่างไร?",
+                options: [
+                    { text: "อะดรีนาลีนสูบฉีดและเพิ่มความตื่นเต้นเป็นสองเท่า", points: 3 },
+                    { text: "รู้สึกตื่นเต้นปนกังวลนิดๆ พอเป็นสีสัน", points: 2 },
+                    { text: "ไม่ชอบความเสี่ยง เน้นความปลอดภัยเป็นหลัก", points: 1 }
+                ]
+            },
+            {
+                q: "การบันทึกภาพหรือวิดีโอความทรงจำในโมเมนต์พิเศษ เพื่อเก็บไว้ดูด้วยกันสองคน มีความคิดเห็นอย่างไร?",
+                options: [
+                    { text: "เป็นไอเดียที่ดีและช่วยเพิ่มความทรงจำที่เร้าใจ", points: 3 },
+                    { text: "พอได้ถ้ามั่นใจเรื่องความปลอดภัยของข้อมูล", points: 2 },
+                    { text: "ไม่เห็นด้วยและไม่อยากให้บันทึกเด็ดขาด", points: 1 }
+                ]
+            },
+            {
+                q: "การให้ความร่วมมือทำตามโจทย์หรือเงื่อนไขที่ถูกกำหนดขึ้นมาสดๆ ร้อนๆ ระหว่างทำกิจกรรม ให้ความรู้สึกอย่างไร?",
+                options: [
+                    { text: "เร้าใจและทำให้รู้สึกอินกับสถานการณ์มากขึ้น", points: 3 },
+                    { text: "สนุกดีถ้าอยู่ในขอบเขตที่ยอมรับได้", points: 2 },
+                    { text: "ชอบทำตามจังหวะธรรมชาติของตัวเองมากกว่า", points: 1 }
+                ]
+            },
+            {
+                q: "การแสดงออกทางอารมณ์อย่างเต็มที่จนถึงขีดสุด (เช่น การส่งเสียงหรือการแสดงออกอย่างชัดเจน) สำหรับคุณคือ?",
+                options: [
+                    { text: "ปล่อยใจตามธรรมชาติแบบไม่ปิดบังความรู้สึก", points: 3 },
+                    { text: "แสดงออกตามความเหมาะสมของสถานการณ์", points: 2 },
+                    { text: "ชอบความเงียบสงบและควบคุมการแสดงออก", points: 1 }
+                ]
+            },
+            {
+                q: "ความถี่และความต่อเนื่องในกิจกรรมที่ใช้พลังงานสูงติดต่อกันหลายรอบ คุณมองว่าอย่างไร?",
+                options: [
+                    { text: "ชอบความอึด ถึกทน และทำต่อเนื่องแบบจัดเต็ม", points: 3 },
+                    { text: "ทำได้ตามสภาพร่างกายและจังหวะเวลาที่เอื้ออำนวย", points: 2 },
+                    { text: "เน้นคุณภาพและความสบาย มากกว่าปริมาณและความต่อเนื่อง", points: 1 }
+                ]
+            },
+            {
+                q: "การลองสัมผัสประสบการณ์ใหม่ในจุดที่อ่อนไหวหรือมีความท้าทายสูงเป็นพิเศษ (เช่น การเปิดรับสัมผัสทางด้านหลัง) คุณมีความเห็นอย่างไร?",
+                options: [
+                    { text: "เปิดรับและอยากลองสัมผัสความรู้สึกแปลกใหม่นั้นดู", points: 3 },
+                    { text: "ขอศึกษาข้อมูลหรือเตรียมตัวก่อนค่อยลอง", points: 2 },
+                    { text: "ขอผ่าน เน้นความคุ้นเคยและปลอดภัยไว้ก่อน", points: 1 }
+                ]
+            },
+            {
+                q: "การมีกิจกรรมที่ผสมผสานหลายช่องทางพร้อมกันเพื่อเพิ่มความรู้สึกขั้นสุด (เช่น การกระตุ้นหลายจุดพร้อมกัน) ดึงดูดคุณไหม?",
+                options: [
+                    { text: "ชอบความจัดเต็มและเร้าใจแบบสุดเหวี่ยง", points: 3 },
+                    { text: "ลองได้ถ้าจังหวะและสถานการณ์เอื้ออำนวย", points: 2 },
+                    { text: "ชอบทีละขั้นตอนตามปกติมากกว่า", points: 1 }
+                ]
+            },
+            {
+                q: "การตอบสนองต่อสิ่งกระตุ้นเฉพาะจุดด้วยนวัตกรรมหรือของเล่นเสริมความสุข โดยไม่ต้องพึ่งพาวิธีหลัก ให้ผลลัพธ์กับคุณอย่างไร?",
+                options: [
+                    { text: "ได้ผลดีและสร้างความรู้สึกที่แปลกใหม่ได้มาก", points: 3 },
+                    { text: "เป็นอีกหนึ่งทางเลือกที่ดีในบางเวลา", points: 2 },
+                    { text: "ชอบวิธีหลักที่เป็นธรรมชาติมากกว่า", points: 1 }
+                ]
+            },
+            {
+                q: "สถานการณ์ที่ต้องเผชิญกับแรงกดดันทางร่างกายหรือความเหนื่อยล้าเพื่อแลกกับความฟินขั้นสุด คุณคิดอย่างไร?",
+                options: [
+                    { text: "ชอบความสะใจแบบสู้ชีวิต ลุยได้เต็มที่", points: 3 },
+                    { text: "เอาแค่พอดีตัว ไม่ฝืนจนเกินไป", points: 2 },
+                    { text: "เน้นความผ่อนคลาย ไม่ชอบความกดดัน", points: 1 }
+                ]
+            },
+            {
+                q: "การทำกิจกรรมโดยมีองค์ประกอบของการเซอร์ไพรส์หรือการควบคุมจากอีกฝ่ายแบบไม่ทันตั้งตัว ให้ความรู้สึกตื่นเต้นแค่ไหน?",
+                options: [
+                    { text: "กระตุ้นอะดรีนาลีนได้ดีเยี่ยม ชอบความคาดเดาไม่ได้", points: 3 },
+                    { text: "พอเป็นสีสัน แต่ต้องมีขอบเขตที่คุยกันไว้", points: 2 },
+                    { text: "ชอบความชัดเจนและวางแผนร่วมกันล่วงหน้า", points: 1 }
+                ]
+            },
+            {
+                q: "การยอมรับบทบาทผู้ตามหรือการทำตามคำสั่งภายใต้สถานการณ์ที่ควบคุมความปลอดภัยได้ดี คุณรู้สึกอย่างไร?",
+                options: [
+                    { text: "มีความสุขและเพลิดเพลินกับการปล่อยวางการควบคุม", points: 3 },
+                    { text: "สลับบทบาทได้ตามความเหมาะสมและความสมัครใจ", points: 2 },
+                    { text: "ชอบเป็นฝ่ายนำหรือควบคุมทุกอย่างด้วยตัวเอง", points: 1 }
+                ]
+            },
+            {
+                q: "การใช้ความรุนแรงในระดับที่ยอมรับได้ร่วมกันเพื่อเพิ่มอารมณ์ร่วม (เช่น แรงปะทะหรือการแสดงออกที่ดุดัน) คุณมองว่าอย่างไร?",
+                options: [
+                    { text: "ชอบความหนักหน่วงเร้าใจ ยิ่งดุดันยิ่งอิน", points: 3 },
+                    { text: "ขอระดับปานกลางพองาม ไม่รุนแรงจนเกินไป", points: 2 },
+                    { text: "ชอบความนุ่มนวล ละมุนละไมเท่านั้น", points: 1 }
+                ]
+            },
+            {
+                q: "ความผูกพันลึกซึ้งที่มาพร้อมกับความลับหรือข้อตกลงเฉพาะตัวระหว่างกัน มีอิทธิพลต่อความกล้าของคุณแค่ไหน?",
+                options: [
+                    { text: "มีอิทธิพลมาก ถ้ามั่นใจในตัวอีกฝ่ายจะกล้าเปิดใจสุดๆ", points: 3 },
+                    { text: "ต้องใช้เวลาสร้างความไว้ใจระดับหนึ่งก่อน", points: 2 },
+                    { text: "ชอบรักษาขอบเขตส่วนตัวและกฎเกณฑ์ทั่วไป", points: 1 }
+                ]
+            },
+            {
+                q: "การสร้างความตื่นเต้นแบบต่อเนื่องยาวนานข้ามคืนโดยไม่มีการหยุดพัก คุณคิดว่าไหวไหม?",
+                options: [
+                    { text: "สู้ตาย ชอบความอึดและถึกทนแบบสุดเหวี่ยง", points: 3 },
+                    { text: "ไหวระดับหนึ่งตามสภาพร่างกายและเวลา", points: 2 },
+                    { text: "เน้นรอบเดียวจบ พักผ่อนนอนหลับดีที่สุด", points: 1 }
+                ]
+            },
+            {
+                q: "ความพร้อมในการเปิดรับความเสี่ยงทุกรูปแบบเพื่อแลกกับความทรงจำที่เร้าใจและแปลกใหม่ที่สุดในชีวิต",
+                options: [
+                    { text: "พร้อมลุยเต็มร้อย ชีวิตนี้ต้องลองให้สุด", points: 3 },
+                    { text: "ขอพิจารณาความเหมาะสมและความปลอดภัยเป็นหลัก", points: 2 },
+                    { text: "ขออยู่ในคอมฟอร์ตโซนที่ปลอดภัยและมีความสุขดีอยู่แล้ว", points: 1 }
+                ]
+            }
+        ];
+
+        let userName = "";
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let currentResultData = { title: "", text: "" };
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+
+        function startQuiz() {
+            const nameInput = document.getElementById('user-name');
+            const nameError = document.getElementById('name-error');
+            
+            userName = nameInput.value.trim();
+            if (!userName) {
+                nameError.classList.remove('hidden');
+                nameInput.focus();
+                return;
+            }
+            nameError.classList.add('hidden');
+
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            questionText.textContent = `${currentQuestion + 1}. ${q.q}`;
+            questionCounter.textContent = `ข้อที่ ${currentQuestion + 1} / ${questions.length}`;
+            progressBar.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+            optionsContainer.innerHTML = '';
+            q.options.forEach((opt, index) => {
+                const isSelected = userAnswers[currentQuestion] === index;
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 rounded-xl border transition duration-200 flex items-center justify-between ${
+                    isSelected 
+                        ? 'border-purple-600 bg-purple-50 text-purple-900 font-medium shadow-sm' 
+                        : 'border-gray-200 hover:border-purple-300 hover:bg-gray-50 text-gray-700'
+                }`;
+                btn.innerHTML = `
+                    <span>${opt.text}</span>
+                    <span class="w-5 h-5 rounded-full border flex items-center justify-center ${isSelected ? 'border-purple-600 bg-purple-600 text-white' : 'border-gray-300'}">
+                        ${isSelected ? '✓' : ''}
+                    </span>
+                `;
+                btn.onclick = () => selectOption(index);
+                optionsContainer.appendChild(btn);
+            });
+
+            prevBtn.classList.toggle('hidden', currentQuestion === 0);
+            updateNextButton();
+        }
+
+        function selectOption(index) {
+            userAnswers[currentQuestion] = index;
+            loadQuestion();
+        }
+
+        function updateNextButton() {
+            const isAnswered = userAnswers[currentQuestion] !== null;
+            if (isAnswered) {
+                nextBtn.disabled = false;
+                nextBtn.className = "bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-6 rounded-lg shadow transition";
+                nextBtn.textContent = currentQuestion === questions.length - 1 ? "ดูผลลัพธ์" : "ถัดไป";
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.className = "bg-purple-300 text-white font-semibold py-2 px-6 rounded-lg cursor-not-allowed transition";
+                nextBtn.textContent = "ถัดไป";
+            }
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestion] === null) return;
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const totalScore = userAnswers.reduce((sum, ansIdx, qIdx) => {
+                return sum + (ansIdx !== null ? questions[qIdx].options[ansIdx].points : 0);
+            }, 0);
+
+            const displayUsername = document.getElementById('display-username');
+            const badge = document.getElementById('result-badge');
+            const desc = document.getElementById('result-description');
+            const summaryBox = document.getElementById('summary-box');
+            const summaryContent = document.getElementById('summary-content');
+            const syncStatus = document.getElementById('sync-status');
+
+            displayUsername.textContent = `ผู้ทำแบบสอบถาม: ${userName}`;
+
+            if (totalScore >= 50) {
+                currentResultData.title = "🔥 สายนักผจญภัยผู้รักความเร้าใจระดับสุดยอด (Extreme Adventurer)";
+                currentResultData.text = "คุณเป็นคนที่มีพลังงานสูงมาก กล้าเปิดรับประสบการณ์แปลกใหม่และความท้าทายในความสัมพันธ์แบบไม่มีขีดจำกัด ชื่นชอบความตื่นเต้นเร้าใจ ชอบการทดลองสิ่งใหม่ๆ และไม่กลัวที่จะก้าวออกจากคอมฟอร์ตโซนเพื่อค้นหาสีสันและความสุขที่เข้มข้นที่สุด!";
+            } else if (totalScore >= 35) {
+                currentResultData.title = "✨ สายสมดุลผู้มีจินตนาการกว้างไกล (Balanced Explorer)";
+                currentResultData.text = "คุณมีความเปิดกว้างและชอบความตื่นเต้นในระดับที่พอดี เข้าใจความสนุกและความแปลกใหม่ แต่ต้องอยู่บนพื้นฐานของความสบายใจ บรรยากาศที่เหมาะสม และความไว้ใจระหว่างกัน สามารถผสมผสานความโรแมนติกและความเร้าใจได้อย่างลงตัว";
+            } else {
+                currentResultData.title = "🛡️ สายอบอุ่นผู้รักความสงบปลอดภัย (Comfort & Harmony Lover)";
+                currentResultData.text = "คุณเป็นคนรักความสงบ ให้ความสำคัญกับความปลอดภัย ความสบายใจ และความผูกพันที่มั่นคงในระยะยาว ชอบความสัมพันธ์ที่เรียบเนียน อบอุ่น และควบคุมสถานการณ์ได้ดี เน้นคุณภาพทางความรู้สึกมากกว่าความหวือหวา";
+            }
+
+            badge.textContent = currentResultData.title;
+            desc.innerHTML = currentResultData.text;
+
+            let formattedAnswers = questions.map((q, idx) => {
+                const ansIdx = userAnswers[idx];
+                return ansIdx !== null ? q.options[ansIdx].text : "ไม่ได้ตอบ";
+            });
+
+            summaryBox.classList.remove('hidden');
+            summaryContent.innerHTML = '';
+            questions.forEach((q, idx) => {
+                const div = document.createElement('div');
+                div.className = "border-b border-purple-100 pb-1 mb-1";
+                div.innerHTML = `<strong>ข้อ ${idx + 1}:</strong> ${q.q}<br><span class="text-purple-700">👉 ตอบ: ${formattedAnswers[idx]}</span>`;
+                summaryContent.appendChild(div);
+            });
+
+            const payload = {
+                name: userName,
+                badge: currentResultData.title,
+                score: totalScore,
+                answers: formattedAnswers
+            };
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(() => {
+                syncStatus.textContent = "✅ บันทึกผลลัพธ์เข้าระบบเรียบร้อยแล้ว";
+                syncStatus.className = "text-xs text-green-600 font-semibold mb-4";
+            }).catch(() => {
+                syncStatus.textContent = "⚠️ ไม่สามารถเชื่อมต่อกับระบบบันทึกอัตโนมัติได้";
+                syncStatus.className = "text-xs text-red-500 mb-4";
+            });
+        }
+
+        // ฟังก์ชันวาดภาพด้วย HTML5 Canvas โดยตรง (ปลอดภัย รองรับมือถือและคอมพิวเตอร์ทุกเครื่อง)
+        function downloadResultImage() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = 1200;
+            canvas.height = 1000;
+
+            // พื้นหลังไล่สี Gradient สวยงามโทนเว็บไซต์
+            const bgGradient = ctx.createLinearGradient(0, 0, 1200, 1000);
+            bgGradient.addColorStop(0, '#f5f3ff'); // purple-50
+            bgGradient.addColorStop(0.5, '#fae8ff'); // pink-150
+            bgGradient.addColorStop(1, '#e0e7ff'); // indigo-100
+            ctx.fillStyle = bgGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // กล่องการ์ดสีขาวตรงกลาง
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
+            ctx.shadowBlur = 30;
+            ctx.shadowOffsetY = 10;
+            ctx.beginPath();
+            ctx.roundRect(100, 80, 1000, 840, 24);
+            ctx.fill();
+            ctx.shadowColor = 'transparent'; // รีเซ็ตเงา
+
+            // หัวข้อการ์ด
+            ctx.fillStyle = '#1f2937';
+            ctx.font = 'bold 42px Prompt, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("ผลลัพธ์แบบสอบถามสไตล์ความสัมพันธ์", 600, 180);
+
+            // ชื่อผู้ทำ
+            ctx.fillStyle = '#6b7280';
+            ctx.font = '500 24px Prompt, sans-serif';
+            ctx.fillText(`ผู้ทำแบบสอบถาม: ${userName}`, 600, 230);
+
+            // ป้าย Badge ผลลัพธ์ (กล่องสีม่วงอ่อน)
+            ctx.fillStyle = '#faf5ff';
+            ctx.strokeStyle = '#e9d5ff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(160, 270, 880, 80, 40);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#7e22ce';
+            ctx.font = 'bold 28px Prompt, sans-serif';
+            ctx.fillText(currentResultData.title, 600, 322);
+
+            // กล่องคำอธิบายผลลัพธ์
+            ctx.fillStyle = '#f9f5ff';
+            ctx.strokeStyle = '#f3e8ff';
+            ctx.beginPath();
+            ctx.roundRect(160, 380, 880, 420, 20);
+            ctx.fill();
+            ctx.stroke();
+
+            // ตัดคำอธิบายให้อยู่ในความกว้างของการ์ดอัตโนมัติ (Text Wrapping)
+            ctx.fillStyle = '#4b5563';
+            ctx.font = '26px Prompt, sans-serif';
+            ctx.textAlign = 'left';
+
+            const words = currentResultData.text.split('');
+            let line = '';
+            let testLine = '';
+            let y = 440;
+            const maxWidth = 800;
+            const lineHeight = 42;
+
+            for (let i = 0; i < words.length; i++) {
+                testLine += words[i];
+                if (ctx.measureText(testLine).width > maxWidth) {
+                    ctx.fillText(line, 200, y);
+                    line = words[i];
+                    testLine = words[i];
+                    y += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, 200, y);
+
+            // แปลง canvas เป็นไฟล์รูปภาพ PNG แล้วดาวน์โหลด
+            try {
+                const imageURL = canvas.toDataURL('image/png');
+                const a = document.createElement('a');
+                a.href = imageURL;
+                a.download = `relationship-result-${userName}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            } catch (err) {
+                console.error("เกิดข้อผิดพลาด:", err);
+                alert("ไม่สามารถบันทึกภาพได้ กรุณาแคปเจอร์หน้าจอแทนครับ");
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            document.getElementById('user-name').value = "";
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
